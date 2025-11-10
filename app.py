@@ -8,8 +8,6 @@ from datetime import datetime
 app = Flask(__name__)
 
 # ================== Load Models & Encoders ==================
-# Make sure all .pkl files are inside the "models" folder
-
 away_goals_model = pickle.load(open('models/away_goals_model (1).pkl', 'rb'))
 home_goals_model = pickle.load(open('models/home_goals_model (1).pkl', 'rb'))
 result_encoder = pickle.load(open('models/result_encoder.pkl', 'rb'))
@@ -95,14 +93,22 @@ def predict():
     else:
         winner = "Match Draw 🤝"
 
-    # --- Calculate probabilities ---
+    # --- Calculate probabilities (corrected) ---
+    
+    
+            # Initialize probabilities
+            
+        home_win_prob, draw_prob, away_win_prob = 0, 0, 0
+        
     if hasattr(winner_model, "predict_proba"):
         probs = winner_model.predict_proba(features)[0]
-        home_win_prob = round(float(probs[0]) * 100, 2)
-        away_win_prob = round(float(probs[-1]) * 100, 2)
-    else:
-        home_win_prob = away_win_prob = 0
-
+        label_map = dict(zip(result_encoder.classes_, probs))  # dynamic mapping
+        
+        # Assign safely (if label missing, default 0)
+        home_win_prob = round(float(label_map.get('H', 0)) * 100, 2)
+        draw_prob = round(float(label_map.get('D', 0)) * 100, 2)
+        away_win_prob = round(float(label_map.get('A', 0)) * 100, 2)
+       
     # --- Render result page ---
     return render_template(
         'result.html',
@@ -113,7 +119,8 @@ def predict():
         home_goals=home_goals,
         away_goals=away_goals,
         home_win_prob=home_win_prob,
-        away_win_prob=away_win_prob
+        away_win_prob=away_win_prob,
+        draw_prob=draw_prob  # ✅ add this
     )
 
 # ====================== Run App ======================

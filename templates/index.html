@@ -41,6 +41,9 @@
     .data-item:last-child {
       border-bottom: none;
     }
+    .text-center mb-4{
+      background color:white;
+    }
   </style>
 </head>
 <body>
@@ -48,7 +51,7 @@
     <div class="row justify-content-center">
       <div class="col-lg-8">
         <div class="card">
-          <h3 class="text-center mb-4">⚽ ScoreSight Match Predictor</h3>
+          <h3 class="text-center mb-4" >⚽ ScoreSight Match Predictor</h3>
 
           <form action="/predict" method="post" id="predictForm">
             <div class="row g-3 mb-3">
@@ -127,7 +130,7 @@
       const homeVal = homeSelect.value;
       const awayVal = awaySelect.value;
 
-      [...homeSelect.options].forEach(opt => opt.disabled = false);
+        [...homeSelect.options].forEach(opt => opt.disabled = false);
       [...awaySelect.options].forEach(opt => opt.disabled = false);
 
       if (homeVal) [...awaySelect.options].forEach(opt => { if (opt.value === homeVal) opt.disabled = true; });
